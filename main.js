@@ -1,4 +1,4 @@
-// ----- Three.js basic 3D background -----
+// ----- Three.js 3D background (dark tech / AI theme) -----
 const canvas = document.querySelector("#bg");
 
 const scene = new THREE.Scene();
@@ -13,32 +13,39 @@ camera.position.set(0, 0, 35);
 
 const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true
+    antialias: true,
+    alpha: true
 });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 // Lighting
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
 scene.add(ambientLight);
 
-const pointLight = new THREE.PointLight(0x38bdf8, 1.2);
+const pointLight = new THREE.PointLight(0xa78bfa, 1.4);
 pointLight.position.set(15, 20, 25);
 scene.add(pointLight);
+
+const pointLight2 = new THREE.PointLight(0x22d3ee, 1.0);
+pointLight2.position.set(-20, -15, 20);
+scene.add(pointLight2);
 
 // Torus knot
 const torusGeometry = new THREE.TorusKnotGeometry(8, 1, 150, 16);
 const torusMaterial = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
+    color: 0x7c3aed,
     metalness: 0.7,
-    roughness: 0.25
+    roughness: 0.25,
+    wireframe: true
 });
 const torus = new THREE.Mesh(torusGeometry, torusMaterial);
 scene.add(torus);
 
 // Stars
 const starGeometry = new THREE.BufferGeometry();
-const starCount = 600;
+const starCount = 700;
 const positions = new Float32Array(starCount * 3);
 
 for (let i = 0; i < starCount * 3; i++) {
@@ -50,7 +57,7 @@ starGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 const starMaterial = new THREE.PointsMaterial({
     size: 0.9,
     sizeAttenuation: true,
-    color: 0x38bdf8,
+    color: 0x22d3ee,
     opacity: 0.8,
     transparent: true
 });
