@@ -194,3 +194,16 @@
     .reveal { opacity: 1; transform: none; transition: none; }
     .frame3d { animation: none; }
 }
+
+/* Project link button */
+.proj-link {
+    display: inline-block;
+    margin-top: 0.8rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    color: var(--accent-2);
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+.proj-link:hover { background: rgba(34, 211, 238, 0.12); }
