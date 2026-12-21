@@ -156,6 +156,17 @@ function animate() {
     }
     signalGeometry.attributes.position.needsUpdate = true;
 
+    // Move the brain to a new spot as the visitor scrolls through the sections
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const prog = scroll / maxScroll;
+    if (window.innerWidth > 900) {
+        const tx = 6 + Math.sin(prog * Math.PI * 3) * 10;
+        const ty = 1 + Math.cos(prog * Math.PI * 2) * 3;
+        brain.position.x += (tx - brain.position.x) * 0.05;
+        brain.position.y += (ty - brain.position.y) * 0.05;
+        knot.position.copy(brain.position);
+    }
+
     // Knot spins around the brain
     knot.rotation.x = t * 0.05 * speed;
     knot.rotation.y = t * 0.08 * speed + scroll * 0.0006;
