@@ -252,60 +252,78 @@
         const holder = document.createElement("div");
         holder.className = "robot";
         holder.title = "Chat with Mohan's AI assistant";
-        holder.innerHTML = '<canvas></canvas><div class="robot-tip">Hi! Ask me about Mohan</div>';
+        holder.innerHTML = '<canvas></canvas><div class="robot-tip">Hi, I am Mohan&#39;s AI assistant</div>';
         document.querySelector(".ask").prepend(holder);
         holder.addEventListener("click", () => askBtn.click());
 
-        const size = 120;
+        const size = 140;
         const rc = holder.querySelector("canvas");
         const rr = new THREE.WebGLRenderer({ canvas: rc, antialias: true, alpha: true });
         rr.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         rr.setSize(size, size);
+        rr.outputEncoding = THREE.sRGBEncoding;
         const rs = new THREE.Scene();
         const rcam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-        rcam.position.set(0, 0.2, 8);
-        rs.add(new THREE.AmbientLight(0xffffff, 0.55));
-        const l1 = new THREE.PointLight(0xa78bfa, 1.2); l1.position.set(4, 4, 6); rs.add(l1);
-        const l2 = new THREE.PointLight(0x22d3ee, 0.9); l2.position.set(-4, -2, 5); rs.add(l2);
+        rcam.position.set(0, 0.1, 8.4);
+
+        // Calm studio lighting: warm key light, soft fill, cool rim
+        rs.add(new THREE.AmbientLight(0xffffff, 0.45));
+        const key = new THREE.DirectionalLight(0xfff4e0, 1.2); key.position.set(3, 4, 6); rs.add(key);
+        const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-4, 0, 4); rs.add(fill);
+        const rim = new THREE.PointLight(0x22d3ee, 0.7); rim.position.set(-3, 2, -3); rs.add(rim);
 
         const robot = new THREE.Group();
         rs.add(robot);
-        const shell = new THREE.MeshStandardMaterial({ color: 0x2a2147, metalness: 0.6, roughness: 0.3 });
-        const glow = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-        const violet = new THREE.MeshBasicMaterial({ color: 0xa78bfa });
 
-        const head = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.9, 1.8), shell);
+        // Pearl-white glossy shell with gold details and a dark glass visor
+        const pearl = new THREE.MeshPhysicalMaterial({ color: 0xf8f6ff, metalness: 0.05, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 });
+        const gold = new THREE.MeshStandardMaterial({ color: 0xe6c36a, metalness: 0.55, roughness: 0.28, emissive: 0x3a2a00, emissiveIntensity: 0.35 });
+        const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x06040f, metalness: 0.3, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffe2a8 });
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 48), pearl);
+        head.scale.set(1.15, 1, 1);
         robot.add(head);
-        const face = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.3, 0.1), new THREE.MeshStandardMaterial({ color: 0x0b0718, metalness: 0.2, roughness: 0.5 }));
-        face.position.z = 0.91; robot.add(face);
-        const eyeGeo = new THREE.SphereGeometry(0.2, 16, 16);
-        const eyeL = new THREE.Mesh(eyeGeo, glow); eyeL.position.set(-0.45, 0.1, 0.98); robot.add(eyeL);
-        const eyeR = new THREE.Mesh(eyeGeo, glow); eyeR.position.set(0.45, 0.1, 0.98); robot.add(eyeR);
-        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.05), violet); mouth.position.set(0, -0.35, 0.98); robot.add(mouth);
-        const earGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.3, 20);
-        const earL = new THREE.Mesh(earGeo, shell); earL.rotation.z = Math.PI / 2; earL.position.set(-1.35, 0, 0); robot.add(earL);
-        const earR = earL.clone(); earR.position.x = 1.35; robot.add(earR);
-        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 8), shell); stick.position.set(0, 1.25, 0); robot.add(stick);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), violet); bulb.position.set(0, 1.6, 0); robot.add(bulb);
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(1.27, 48, 24, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.5, 1.0), visorMat);
+        visor.scale.set(1.15, 1, 1);
+        robot.add(visor);
+        const eyeGeo = new THREE.SphereGeometry(0.13, 20, 20);
+        const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.scale.set(1.7, 0.7, 0.5); eyeL.position.set(-0.4, 0.05, 1.24); robot.add(eyeL);
+        const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.scale.set(1.7, 0.7, 0.5); eyeR.position.set(0.4, 0.05, 1.24); robot.add(eyeR);
+        const earGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.14, 32);
+        const earL = new THREE.Mesh(earGeo, gold); earL.rotation.z = Math.PI / 2; earL.position.set(-1.45, 0, 0); robot.add(earL);
+        const earR = earL.clone(); earR.position.x = 1.45; robot.add(earR);
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.07, 16, 48), gold); collar.rotation.x = Math.PI / 2; collar.position.y = -1.12; robot.add(collar);
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8), gold); stick.position.set(0, 1.45, 0); robot.add(stick);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), eyeMat); bulb.position.set(0, 1.75, 0); robot.add(bulb);
+
+        // Slow golden aura ring behind the head
+        const aura = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.018, 8, 96), new THREE.MeshBasicMaterial({ color: 0xe6c36a, transparent: true, opacity: 0.55 }));
+        aura.position.z = -0.6;
+        rs.add(aura);
 
         let tx = 0, ty = 0;
         window.addEventListener("mousemove", (e) => {
             const r = rc.getBoundingClientRect();
             const dx = e.clientX - (r.left + r.width / 2);
             const dy = e.clientY - (r.top + r.height / 2);
-            tx = Math.max(-0.7, Math.min(0.7, dx / 500));
-            ty = Math.max(-0.5, Math.min(0.5, dy / 500));
+            tx = Math.max(-0.55, Math.min(0.55, dx / 600));
+            ty = Math.max(-0.35, Math.min(0.35, dy / 600));
         });
         const rclock = new THREE.Clock();
         function rloop() {
             requestAnimationFrame(rloop);
             const t = rclock.getElapsedTime();
-            robot.rotation.y += (tx - robot.rotation.y) * 0.1;
-            robot.rotation.x += (ty - robot.rotation.x) * 0.1;
-            robot.position.y = Math.sin(t * 2) * 0.08;
-            const blink = (t % 4) < 0.12 ? 0.1 : 1;
-            eyeL.scale.y = eyeR.scale.y = blink;
-            bulb.material.color.setHSL(0.72 + Math.sin(t * 3) * 0.05, 0.9, 0.7);
+            // Calm, smooth movement
+            robot.rotation.y += (tx - robot.rotation.y) * 0.04;
+            robot.rotation.x += (ty - robot.rotation.x) * 0.04;
+            robot.position.y = Math.sin(t * 1.1) * 0.06;
+            const blink = (t % 5.5) < 0.14 ? 0.12 : 1;
+            eyeL.scale.y = eyeR.scale.y = 0.7 * blink;
+            const breathe = 0.72 + Math.sin(t * 1.4) * 0.08;
+            eyeMat.color.setHSL(0.11, 1, breathe);
+            aura.rotation.z = t * 0.15;
+            aura.material.opacity = 0.4 + Math.sin(t * 1.4) * 0.15;
             rr.render(rs, rcam);
         }
         rloop();
