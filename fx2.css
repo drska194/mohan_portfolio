@@ -80,14 +80,14 @@
 /* 3D project carousel */
 .carousel {
     position: relative;
-    height: 470px;
+    height: 560px;
     perspective: 1300px;
     margin-top: 1rem;
 }
 .ring {
     position: relative;
     width: 340px;
-    height: 400px;
+    height: 480px;
     margin: 0 auto;
     transform-style: preserve-3d;
     transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
